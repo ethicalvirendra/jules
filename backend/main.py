@@ -1,7 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from typing import List
+import os
 from .agents import get_all_agents
 
 app = FastAPI(title="AI Sales Department API")
@@ -15,12 +18,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Mount the frontend directory as static files
+frontend_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend")
+app.mount("/static", StaticFiles(directory=frontend_dir), name="static")
+
 class ChatMessage(BaseModel):
     message: str
 
 @app.get("/")
 def read_root():
-    return {"message": "Welcome to the AI Sales Department API"}
+    return FileResponse(os.path.join(frontend_dir, "index.html"))
 
 @app.get("/api/agents")
 def get_agents():

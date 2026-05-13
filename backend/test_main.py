@@ -6,7 +6,9 @@ client = TestClient(app)
 def test_read_root():
     response = client.get("/")
     assert response.status_code == 200
-    assert response.json() == {"message": "Welcome to the AI Sales Department API"}
+    # Since we are now serving the HTML file at the root, we check for HTML content
+    assert "text/html" in response.headers["content-type"]
+    assert "24/7 AI Sales Department" in response.text
 
 def test_get_agents():
     response = client.get("/api/agents")
